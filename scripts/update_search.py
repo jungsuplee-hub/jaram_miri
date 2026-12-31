@@ -2,7 +2,7 @@
 """Build canonical SEO, factual JSON-LD, robots and image sitemap for JARAM.
 
 Run after render_gallery.py whenever new curated field cases are added.
-The .kro.kr Apache domain is canonical; the GitHub Pages mirror points to it.
+The jarammiri.co.kr Apache domain is canonical; the GitHub Pages mirror points to it.
 """
 from __future__ import annotations
 from collections import Counter
@@ -15,7 +15,7 @@ from urllib.parse import quote
 from bs4 import BeautifulSoup
 
 ROOT = Path(__file__).resolve().parents[1]
-DOMAIN = 'https://jaram-miri.kro.kr/'
+DOMAIN = 'https://jarammiri.co.kr/'
 INSTAGRAM = 'https://www.instagram.com/jaram_miri/'
 CONTACT = 'https://business.inpock.co.kr/form?partner=ymr13'
 IMAGE_NS = 'http://www.google.com/schemas/sitemap-image/1.1'
@@ -213,14 +213,14 @@ def main():
     )
     (ROOT/'llms.txt').write_text('''# 자람원예치료연구소 (JARAM Horticultural Therapy Lab)
 
-> 한국어 원예치료·원예교육·맞춤형 원예활동 키트 및 컨설팅을 소개하는 연구소 사이트입니다. 대표 유미리. 운영 사이트: https://jaram-miri.kro.kr/
+> 한국어 원예치료·원예교육·맞춤형 원예활동 키트 및 컨설팅을 소개하는 연구소 사이트입니다. 대표 유미리. 운영 사이트: https://jarammiri.co.kr/
 
 ## 공식 콘텐츠
-- [공지사항](https://jaram-miri.kro.kr/board/?type=notice): 연구소 공식 소식과 안내
-- [연구소 소개와 프로그램](https://jaram-miri.kro.kr/): 연구소 소개, 대상자 맞춤 원예치료, 교육 및 전문가 양성, 원예활동 키트, 컨설팅, 소장·경력 및 연락처
-- [실제 원예치료·원예교육 활동 기록](https://jaram-miri.kro.kr/activities.html): 장애인·어르신·치매·인지지원·학교·아동청소년 및 강사 교육 활동 사진과 사례
-- [자주 묻는 질문](https://jaram-miri.kro.kr/faq.html): 프로그램 대상, 교육 운영, 원예키트, 컨설팅, 문의 방법
-- [자료 및 이미지 출처](https://jaram-miri.kro.kr/credits.html): 사진과 대표 저서 및 공개 근거 안내
+- [공지사항](https://jarammiri.co.kr/board/?type=notice): 연구소 공식 소식과 안내
+- [연구소 소개와 프로그램](https://jarammiri.co.kr/): 연구소 소개, 대상자 맞춤 원예치료, 교육 및 전문가 양성, 원예활동 키트, 컨설팅, 소장·경력 및 연락처
+- [실제 원예치료·원예교육 활동 기록](https://jarammiri.co.kr/activities.html): 장애인·어르신·치매·인지지원·학교·아동청소년 및 강사 교육 활동 사진과 사례
+- [자주 묻는 질문](https://jarammiri.co.kr/faq.html): 프로그램 대상, 교육 운영, 원예키트, 컨설팅, 문의 방법
+- [자료 및 이미지 출처](https://jarammiri.co.kr/credits.html): 사진과 대표 저서 및 공개 근거 안내
 - [공식 인스타그램](https://www.instagram.com/jaram_miri/): 연구소가 공개한 활동 기록
 
 ## 문의
@@ -230,7 +230,7 @@ def main():
 
 ## 참고
 - 활동별 내용과 사진은 공개된 현장 사례를 기반으로 하며, 개별 프로그램의 일정·가격·성과를 보장하지 않습니다.
-- 검색용 대표 주소는 https://jaram-miri.kro.kr/ 입니다. 비공개 관리 페이지와 난수 미리보기는 공식 검색 콘텐츠에 포함되지 않습니다.
+- 검색용 대표 주소는 https://jarammiri.co.kr/ 입니다. 비공개 관리 페이지와 난수 미리보기는 공식 검색 콘텐츠에 포함되지 않습니다.
 - 이 문서는 기계가 공식 공개 페이지를 찾는 데 도움을 주기 위한 안내입니다. 검색엔진 또는 AI 서비스의 색인·노출을 보장하지 않습니다.
 ''',encoding='utf-8')
     print(f'SEO metadata: {len(PAGE_META)} pages; sitemap: {len(posts)} cases / {sum(len(x.get("images",[])) for x in posts)} pictures; canonical={DOMAIN}')

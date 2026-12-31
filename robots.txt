@@ -2,4 +2,4 @@ User-agent: *
 Allow: /
 Disallow: /secret/
 Disallow: /preview/
-Sitemap: https://jaram-miri.kro.kr/sitemap.xml
+Sitemap: https://jarammiri.co.kr/sitemap.xml

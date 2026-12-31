@@ -103,13 +103,13 @@
 
 ## 별도 도메인 Apache 자동 동기화
 
-`https://jaram-miri.kro.kr/`은 GitHub Pages와 별개의 Apache DocumentRoot(`/var/www/jaram-miri`)에서 제공됩니다. GitHub Pages 저장소에만 커밋하면 이 도메인에는 자동으로 반영되지 않으므로, `scripts/deploy_apache.sh`가 **동일한 저장소를 공개용 파일만 선별해서** 서버에 동기화합니다. 호환 실행 파일: `/home/ljs1092/deploy-jaram-miri.sh`.
+`https://jarammiri.co.kr/`은 GitHub Pages와 별개의 Apache DocumentRoot(`/var/www/jaram-miri`)에서 제공됩니다. GitHub Pages 저장소에만 커밋하면 이 도메인에는 자동으로 반영되지 않으므로, `scripts/deploy_apache.sh`가 **동일한 저장소를 공개용 파일만 선별해서** 서버에 동기화합니다. 호환 실행 파일: `/home/ljs1092/deploy-jaram-miri.sh`.
 
-비공개 `data/instagram-known.json`, `.git`, `.cache`, `scripts`, `logs`는 웹에 복사하지 않습니다. 기존 ZeroSSL HTTP-01 검증 경로 `.well-known`도 보존합니다. Git 작업 중 미커밋 변경이 있으면 동기화를 중단합니다. 게시 직후에는 `https://jaram-miri.kro.kr/`의 모바일 표시까지 확인합니다.
+비공개 `data/instagram-known.json`, `.git`, `.cache`, `scripts`, `logs`는 웹에 복사하지 않습니다. 기존 ZeroSSL HTTP-01 검증 경로 `.well-known`도 보존합니다. Git 작업 중 미커밋 변경이 있으면 동기화를 중단합니다. 게시 직후에는 `https://jarammiri.co.kr/`의 모바일 표시까지 확인합니다.
 
 ## 비공개 수정 게시판과 미리보기 승인 배포
 
-운영 전용 게시판은 `https://jaram-miri.kro.kr/secret/`에서 Apache+PHP로 제공하며, 공개 GitHub Pages에는 배포하지 않습니다. 비밀번호·개인 요청 글·작업 내용·내부 Git 프리뷰 참조는 서버 `/home/ljs1092/jaram-secret-private/`에 보관됩니다. 비밀번호 자체는 저장하지 않고 해시로 검증합니다.
+운영 전용 게시판은 `https://jarammiri.co.kr/secret/`에서 Apache+PHP로 제공하며, 공개 GitHub Pages에는 배포하지 않습니다. 비밀번호·개인 요청 글·작업 내용·내부 Git 프리뷰 참조는 서버 `/home/ljs1092/jaram-secret-private/`에 보관됩니다. 비밀번호 자체는 저장하지 않고 해시로 검증합니다.
 
 - 매시간 11분: 서버 Codex CLI `gpt-6.1-terra`가 **미처리 수정 요청 1건을 격리된 Git 작업 폴더에서 수정**합니다.
 - 사이트를 검증한 뒤 난수 경로 `/preview/<token>/`에 정적 미리보기를 만들어 게시판의 Codex 댓글에 링크로 등록합니다. **승인 전에는 GitHub Pages와 운영 사이트를 수정하지 않습니다.**
@@ -122,7 +122,7 @@
 
 ### 비공개 수정 게시판의 참고파일 첨부 (2026-11-23)
 
-- `https://jaram-miri.kro.kr/secret/`에서 수정 요청 글을 작성할 때 **사진 및 문서 최대 5개**를 함께 첨부할 수 있습니다. 파일당 12MiB, 게시글당 합계 40MiB 제한입니다. 지원 확장자: JPG/JPEG, PNG, WebP, GIF, PDF, DOCX, PPTX, XLSX, HWPX, TXT, MD, CSV.
+- `https://jarammiri.co.kr/secret/`에서 수정 요청 글을 작성할 때 **사진 및 문서 최대 5개**를 함께 첨부할 수 있습니다. 파일당 12MiB, 게시글당 합계 40MiB 제한입니다. 지원 확장자: JPG/JPEG, PNG, WebP, GIF, PDF, DOCX, PPTX, XLSX, HWPX, TXT, MD, CSV.
 - 신규 글에 첨부하거나 **Codex 작업 시작 전 대기 중인 글**에 추가 첨부할 수 있습니다. 게시글 상세 내 이미지는 인증 후에만 표시되고, 모든 원본 파일의 다운로드 역시 게시판 로그인으로 보호됩니다.
 - 첨부 원본은 **공개 Git 저장소/Apache DocumentRoot 밖**인 `/home/ljs1092/jaram-secret-private/attachments/`에 난수 파일명으로 저장합니다. 저장 경로에 사용자 파일명을 그대로 사용하지 않습니다.
 - 작업 시 `reference_ingest.py`가 해당 게시글의 이미지 및 문서 텍스트를 안전한 임시 작업 폴더에 준비하고, 이미지·PDF 첫 페이지·Office 문서에 포함된 그림을 Codex CLI의 `--image`로도 전달합니다. 문서에서 추출된 텍스트는 수정 요청 본문과 함께 전달됩니다. 임시 참고 파일은 Git 변경 내역 검사 전에 삭제합니다.
@@ -131,27 +131,27 @@
 
 ## 검색엔진 SEO · AI 검색(GEO) 준비 (2026-11-24)
 
-공식 사이트 주소: **https://jaram-miri.kro.kr/**. GitHub Pages 사본의 canonical도 실제 운영 도메인을 가리킵니다. 웹 문서의 제목/설명/OG 미리보기/대표 URL, Schema.org JSON-LD(Organization·WebSite·Service·Book·CollectionPage·FAQPage)를 실제 사이트 내용에 맞게 구성했습니다. 주소·가격·성과 등 확인되지 않은 정보는 구조화 데이터에 넣지 않습니다.
+공식 사이트 주소: **https://jarammiri.co.kr/**. GitHub Pages 사본의 canonical도 실제 운영 도메인을 가리킵니다. 웹 문서의 제목/설명/OG 미리보기/대표 URL, Schema.org JSON-LD(Organization·WebSite·Service·Book·CollectionPage·FAQPage)를 실제 사이트 내용에 맞게 구성했습니다. 주소·가격·성과 등 확인되지 않은 정보는 구조화 데이터에 넣지 않습니다.
 
-- `https://jaram-miri.kro.kr/sitemap.xml` — **공개 콘텐츠 페이지 4개 + 실제 프로그램 사진 670장**을 포함하는 XML 이미지 사이트맵. 새 활동이 추가되어 `python3 scripts/render_gallery.py`가 실행되면 `scripts/update_search.py`를 호출해 자동 갱신합니다.
-- `https://jaram-miri.kro.kr/robots.txt` — 공개 페이지는 수집 허용, 비공개 `/secret/`·미승인 `/preview/`은 수집 제외, 사이트맵 주소 안내.
-- `https://jaram-miri.kro.kr/faq.html` — 원예치료·학교 원예교육·어르신 원예활동·키트·컨설팅 등 확인된 주제 10개에 관한 공개 질문과 답변. 본문이 실제 화면에 표시됩니다.
-- `https://jaram-miri.kro.kr/llms.txt` — AI 시스템과 사람에게 확인된 공식 페이지를 알려주는 부가 텍스트 안내. AI 검색 결과 반영을 보장하는 표준은 아닙니다.
+- `https://jarammiri.co.kr/sitemap.xml` — **공개 콘텐츠 페이지 4개 + 실제 프로그램 사진 670장**을 포함하는 XML 이미지 사이트맵. 새 활동이 추가되어 `python3 scripts/render_gallery.py`가 실행되면 `scripts/update_search.py`를 호출해 자동 갱신합니다.
+- `https://jarammiri.co.kr/robots.txt` — 공개 페이지는 수집 허용, 비공개 `/secret/`·미승인 `/preview/`은 수집 제외, 사이트맵 주소 안내.
+- `https://jarammiri.co.kr/faq.html` — 원예치료·학교 원예교육·어르신 원예활동·키트·컨설팅 등 확인된 주제 10개에 관한 공개 질문과 답변. 본문이 실제 화면에 표시됩니다.
+- `https://jarammiri.co.kr/llms.txt` — AI 시스템과 사람에게 확인된 공식 페이지를 알려주는 부가 텍스트 안내. AI 검색 결과 반영을 보장하는 표준은 아닙니다.
 - Bing 및 IndexNow 참여 검색엔진의 URL 발견을 돕기 위해 공개 소유확인 TXT 파일을 두고, `scripts/notify_indexnow.py`에서 **사이트맵 내용이 변경된 경우에만 공개 페이지 4개의 주소를 제출**하도록 했습니다. 서버 `scripts/deploy_apache.sh`와 연동하며 알림 실패는 홈페이지 배포를 막지 않습니다.
 
 Google과 Naver의 웹마스터 도구에서 **소유권 인증 및 사이트맵 등록은 별도**입니다. 검색 로봇에 파일을 제공하는 것만으로 검색 색인·노출·순위가 보장되지 않습니다.
 
 사이트 소유권을 확인할 때 사용할 주소:
-- Google Search Console: https://search.google.com/search-console/ — `https://jaram-miri.kro.kr/` (URL 접두어) 등록 → 소유권 확인 → `sitemap.xml` 제출
-- Naver Search Advisor: https://searchadvisor.naver.com/ — `https://jaram-miri.kro.kr` 등록 → 소유권 확인 → 사이트맵 `https://jaram-miri.kro.kr/sitemap.xml` 제출
+- Google Search Console: https://search.google.com/search-console/ — `https://jarammiri.co.kr/` (URL 접두어) 등록 → 소유권 확인 → `sitemap.xml` 제출
+- Naver Search Advisor: https://searchadvisor.naver.com/ — `https://jarammiri.co.kr` 등록 → 소유권 확인 → 사이트맵 `https://jarammiri.co.kr/sitemap.xml` 제출
 - Bing Webmaster Tools: https://www.bing.com/webmasters/ — 사이트 등록·인증 후 XML 사이트맵 제출 여부 확인. IndexNow는 추가적인 발견 알림 수단입니다.
 
 개발자 확인: `python3 scripts/update_search.py`, `python3 scripts/render_gallery.py`, `python3 -m py_compile scripts/update_search.py`. 비공개 문서·서버 작업이 검색엔진에 노출되지 않도록 관리하세요.
 
 ## 공개 공지사항 · 자유게시판
 
-- 공지사항: https://jaram-miri.kro.kr/board/?type=notice — 운영자 작성, 수정, 상단 고정, 공개/숨김/삭제.
-- 자유게시판: https://jaram-miri.kro.kr/board/?type=free — 방문자 글쓰기, 제목·내용 검색, 페이지 이동. 등록 글은 운영자 승인 전 공개되지 않으며 별도 개인정보 입력은 요구하지 않습니다.
+- 공지사항: https://jarammiri.co.kr/board/?type=notice — 운영자 작성, 수정, 상단 고정, 공개/숨김/삭제.
+- 자유게시판: https://jarammiri.co.kr/board/?type=free — 방문자 글쓰기, 제목·내용 검색, 페이지 이동. 등록 글은 운영자 승인 전 공개되지 않으며 별도 개인정보 입력은 요구하지 않습니다.
 - 관리: 기존 `/secret/` 로그인 후 `공지·자유게시판 관리` 메뉴. 기존 Codex 수정 요청과 별도이며 게시글 수정/승인으로 홈페이지 Git 버전을 변경하지 않습니다.
 - PHP 앱과 SQLite DB는 Apache 운영 서버에 유지하며 공개 GitHub Pages에는 정적 홈페이지 및 실제 게시판 링크만 반영합니다. DB는 DocumentRoot 외부에 있고 배포 스크립트는 `/board/`와 `/secret/`을 보호합니다. 공지 목록은 사이트맵에 포함하고 자유게시판은 방문자 작성 콘텐츠이므로 기본 noindex로 설정합니다.
 

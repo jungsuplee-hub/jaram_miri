@@ -14,7 +14,7 @@ import xml.etree.ElementTree as ET
 import requests
 
 ROOT=Path(__file__).resolve().parents[1]
-BASE='https://jaram-miri.kro.kr/'
+BASE='https://jarammiri.co.kr/'
 SITEMAP=ROOT/'sitemap.xml'
 STATE=ROOT/'.cache/indexnow-last-success.json'
 NS={'s':'http://www.sitemaps.org/schemas/sitemap/0.9'}
@@ -31,7 +31,7 @@ def main():
     urls=[(node.text or '').strip() for node in doc.findall('.//s:url/s:loc',NS)]
     if len(urls)!=len(set(urls)) or not urls:
         raise RuntimeError('Invalid or duplicated canonical URL list')
-    if any(urlparse(u).scheme!='https' or urlparse(u).netloc!='jaram-miri.kro.kr'
+    if any(urlparse(u).scheme!='https' or urlparse(u).netloc!='jarammiri.co.kr'
            or '/secret/' in u or '/preview/' in u for u in urls):
         raise RuntimeError('Refusing to notify nonpublic or noncanonical URLs')
     digest=sha256(SITEMAP.read_bytes()).hexdigest()
@@ -44,7 +44,7 @@ def main():
     verification=requests.get(key_url,timeout=10)
     if verification.status_code!=200 or verification.text.strip()!=keyfile.stem:
         raise RuntimeError('Public ownership key is not available at the canonical domain')
-    data={'host':'jaram-miri.kro.kr','key':keyfile.stem,
+    data={'host':'jarammiri.co.kr','key':keyfile.stem,
           'keyLocation':key_url,'urlList':urls}
     response=requests.post('https://api.indexnow.org/indexnow',json=data,timeout=16,
                            headers={'User-Agent':'JaramHorticulturalTherapySite/1.0'})

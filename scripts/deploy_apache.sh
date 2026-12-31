@@ -31,6 +31,7 @@ rsync -a --delete \
   --include='/*.html' \
   --include='/*.css' \
   --include='/*.js' \
+  --include='/favicon.ico' \
   --include='/robots.txt' \
   --include='/*.txt' \
   --include='/sitemap.xml' \
@@ -50,7 +51,7 @@ for name in ('index.html','activities.html','credits.html','sitemap.xml','robots
     path = root / name
     if path.is_file():
         text = path.read_text(encoding='utf-8')
-        text = text.replace('https://jungsuplee-hub.github.io/jaram_miri/', 'https://jaram-miri.kro.kr/')
+        text = text.replace('https://jungsuplee-hub.github.io/jaram_miri/', 'https://jarammiri.co.kr/')
         path.write_text(text, encoding='utf-8')
 PY
 chmod -R a+rX "$DESTINATION"

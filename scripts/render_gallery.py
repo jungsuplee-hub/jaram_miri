@@ -58,10 +58,10 @@ def page_head(home):
  for prop,content in (
   ('og:title','원예치료·원예교육 실제 활동 사진 | 자람원예치료연구소'),
   ('og:description','학교·복지기관·치매안심센터 등 다양한 현장의 원예치료 및 원예교육 활동 사례와 사진.'),
-  ('og:url','https://jaram-miri.kro.kr/activities.html'),
+  ('og:url','https://jarammiri.co.kr/activities.html'),
  ):
   head=re.sub(r'<meta\s+property="'+re.escape(prop)+r'"[^>]*>',lambda m:'<meta property="'+prop+'" content="'+content+'">',head,count=1)
- head=re.sub(r'<link\s+rel="canonical"[^>]*>', '<link rel="canonical" href="https://jaram-miri.kro.kr/activities.html">',head,count=1)
+ head=re.sub(r'<link\s+rel="canonical"[^>]*>', '<link rel="canonical" href="https://jarammiri.co.kr/activities.html">',head,count=1)
  return head
 
 def page_nav(home):
