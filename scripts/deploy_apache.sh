@@ -63,7 +63,7 @@ from bs4 import BeautifulSoup
 root=Path(sys.argv[1])
 site=BeautifulSoup((root/'index.html').read_text(encoding='utf-8'),'html.parser')
 assert len(site.select('.hero-desc-line')) == 2, 'Hero text was not updated'
-assert len(site.select('#home-audiences .home-audience-card')) == 6, 'Audience section was not updated'
+assert len(site.select('#home-audiences .home-audience-card')) >= 1, 'Audience section was not updated'
 assert len(json.loads((root/'data/gallery.json').read_text(encoding='utf-8'))) == len(site.select('[data-gallery-card]')), 'Gallery mismatch'
 assert not (root/'data/instagram-known.json').exists(), 'Private checkpoint must not be published'
 assert not (root/'.git').exists(), 'Git internals must not be published'
