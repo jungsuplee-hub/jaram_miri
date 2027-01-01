@@ -72,3 +72,16 @@
 .activity-source-note{display:block;margin-top:auto;padding-top:13px;color:#718574;font-size:11px;font-weight:600}
 .publication-section .home-research-block{border-top:1px solid #c9d9c8;padding-top:52px;padding-bottom:86px}
 @media(max-width:760px){.publication-section .home-research-block{padding-top:36px;padding-bottom:55px}}
+
+/* Publications belong to the writing portfolio, not a separate feature. */
+.publication-section .home-research-block{border-top:0;margin-top:0;padding:0}
+.writing-book.publication-layout{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;align-items:start;margin-top:22px;padding-top:20px;border-top:1px solid #dfe5da}
+.writing-book .publication-art{min-height:0;padding:12px 0 22px;background:none}
+.writing-book .real-book-cover{width:min(165px,70%);transform:none;box-shadow:5px 9px 18px #233e2933}
+.writing-book .book-caption{position:static;transform:none;margin-top:10px;text-align:center}
+.writing-book .publication-copy{padding:0;min-width:0}
+.writing-book .publication-copy h3{font-size:22px;line-height:1.5}
+.writing-book .pub-description{font-size:13px;line-height:1.9}
+.writing-book .book-features{gap:14px;flex-wrap:wrap}
+.writing-book .book-features strong{font-size:24px}
+.writing-book .book-links{flex-wrap:wrap;gap:14px}

@@ -435,3 +435,7 @@ body{overflow-x:clip}
 
 /* Foldable/touch layouts must retain a visible hamburger, including wide touch viewports. */
 @media(max-width:1200px), (hover:none) and (pointer:coarse){.site-header .menu-toggle span{background:#244b3c;opacity:1;visibility:visible}.site-header .menu-toggle[aria-expanded="true"] span:nth-child(2){opacity:0}.site-header .menu-toggle{color:#244b3c}.site-header .mobile-nav:not([hidden]){position:absolute;top:100%;left:0;right:0}}
+
+/* Keep the two requested introductory sentences on distinct lines; allow natural wrapping on narrow screens. */
+@media(min-width:1100px){.hero-desc{font-size:clamp(12px,1.06vw,15px);letter-spacing:-.3px}}
+.hero-desc-line{display:block}
