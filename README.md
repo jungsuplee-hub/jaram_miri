@@ -90,16 +90,16 @@
 서버 작업: `scripts/instagram_daily_sync.py` · 분류 결과 JSON Schema: `scripts/instagram-review.schema.json`
 
 - `data/instagram-known.json`에는 2026-11-21 공개 열람 사이트에서 확보한 게시물 **2,470개의 ID**가 초기 기준으로 저장되어 있습니다. 이는 원본 계정 전체 데이터의 완전성을 보증하지 않습니다.
-- 매일 02:00(Asia/Seoul)에 `@jaram_miri` 공개 게시물 목록의 최신 항목을 확인합니다. 변경이 없으면 **Codex 호출 및 Git 변경을 수행하지 않습니다.**
-- 기준 목록에 없는 새 게시물이 있으면 캡션으로 1차 선별하고, 후보의 대표 사진을 다운로드한 다음 **서버에 로그인된 Codex CLI**가 이미지·글을 함께 검토합니다. 신규 글도 학교 교육, 강사·전문가 연수, 광고·모집, 가족·일상, 맥락 없는 꽃 사진은 제외합니다.
-- Codex는 **읽기 전용**으로 실행하며 JSON 스키마에 맞춘 *채택 여부·프로그램 분류·사실 확인된 짧은 문구*만 반환합니다. Codex가 직접 파일·서버를 임의 변경하는 방식이 아닙니다.
-- 유효한 원예치료 게시물만 `data/gallery.json` 및 로컬 `assets/instagram/`에 추가합니다. `python3 scripts/render_gallery.py`로 홈 및 프로그램별 전체보기를 동기화하고 검사한 뒤 `main` 브랜치에 커밋/푸시합니다. Pages는 GitHub의 기존 배포 설정을 사용합니다.
-- 아무 의미 없는 사진이나 출처가 불확실한 글은 **자동 게시하지 않습니다**. 사진·문구가 불명확하거나 Codex 실행이 실패하면 게시되지 않고, 다음 날 다시 확인합니다.
-- 실행 로그: 서버 `logs/instagram_daily_sync.log`; 마지막 정상 무변경 조회: `.cache/instagram-last-check.json` (둘 다 비공개·Git 제외).
+- 매일 02:00(Asia/Seoul)에 Instagram **공식 프로필 임베드**(`https://www.instagram.com/jaram_miri/embed/`)에서 최신 공개 게시물을 확인합니다. 로그인이나 외부 조회 사이트를 쓰지 않으며, 401·403·429 응답이면 우회하지 않고 중단합니다. 변경이 없으면 **Codex 호출 및 Git 변경을 수행하지 않습니다.**
+- 임베드는 **최신 6건 안팎만** 제공합니다. 확인된 게시물이 하나도 없으면 로그에 `WARNING`으로 누락 가능성을 남깁니다. 전체 목록 확인은 공식 Instagram API 연동이 필요합니다.
+- 가족·일상이 분명한 글만 먼저 제외하고, 나머지는 **서버에 로그인된 Codex CLI**가 대표 사진과 글을 함께 검토해 `include`(활동 사례), `hold`(수상 소식 등 관리자 확인), `notice`(모집·예정 공지), `exclude`로 판정합니다. 학교 원예교육, 전문가 양성교육, 강의·워크숍도 활동 사례에 포함합니다.
+- Codex는 **읽기 전용**으로 실행하며 JSON 스키마에 맞춘 판정과 짧은 문구만 반환합니다. 파일·서버를 직접 변경하지 않습니다.
+- `include` 게시물은 가능한 모든 사진과 함께 `data/gallery.json`에 추가하고 **게시 날짜 최신순**으로 정렬합니다. 검사 후 `main`에 커밋·푸시하고 Apache에 배포합니다. `hold` 게시물은 게시하지 않고 서버 비공개 폴더의 `instagram-hold.json`에 보관합니다.
+- 사진 조회나 검증에 실패한 게시물은 처리 완료로 기록하지 않고 `.cache/instagram-pending.json`에 남겨 다음 실행 때 다시 시도합니다. 페이지 생성에 실패하면 변경을 되돌립니다.
+- 실행 로그: 서버 `logs/instagram_daily_sync.log`; 마지막 실행 상태: `.cache/instagram-last-check.json` (둘 다 비공개·Git 제외).
 - 수동 검증: `python3 scripts/instagram_daily_sync.py --dry-run`
 - 수동 실행: `python3 scripts/instagram_daily_sync.py --run` (정상 계정 인증, 저장소 clean 상태 필요)
-- 동시 실행 방지: `flock /tmp/jaram-instagram-daily.lock`.
-- 사이트와 외부 공개 뷰어가 접속되지 않거나 로그인 만료·GitHub 인증 오류가 발생하면 **무분별한 자동 게시 대신 오류로 종료**하므로 로그 확인이 필요합니다.
+- 동시 실행 방지: `flock /tmp/jaram-instagram-daily.lock`. 02:00 수집은 다른 작업이 끝날 때까지 최대 10분 기다립니다.
 
 ## 별도 도메인 Apache 자동 동기화
 
