@@ -221,8 +221,19 @@
   }
 
   function openPhoto(postId, trigger) {
-    const post = photoPosts.get(postId);
+    // A manually replaced section photo is independent of its former Instagram post.
+    const replacement = trigger?.matches('[data-image-open]')
+      ? trigger.querySelector('img')
+      : trigger?.querySelector('img[src^="assets/editor/"]');
+    const imageOnly = !!replacement;
+    const post = imageOnly ? {
+      title: replacement.alt || '원예활동 사진', date: '', category: '',
+      summary: '', media: [{type:'image', src:replacement.getAttribute('src').split('?')[0]}]
+    } : photoPosts.get(postId);
     if (!post || !photoDialog) return;
+    photoDialog.classList.toggle('is-image-only', imageOnly);
+    if (imageOnly) photoDialog.setAttribute('aria-label', post.title);
+    else photoDialog.removeAttribute('aria-label');
     currentPost = post;
     currentPhotoIndex = 0;
     if (photoThumbnails) {
@@ -287,7 +298,7 @@
   }
 
   document.addEventListener('click', (event) => {
-    const trigger = event.target.closest('[data-gallery-open]');
+    const trigger = event.target.closest('[data-gallery-open], [data-image-open]');
     if (trigger) {
       event.preventDefault();
       openPhoto(trigger.dataset.galleryOpen, trigger);

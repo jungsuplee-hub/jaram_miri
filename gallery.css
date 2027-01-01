@@ -342,3 +342,37 @@
 /* Allow the original post to expand to its measured height. If Instagram does not report a height, preserve native scrolling. */
 .photo-original-embed{height:1000px;min-height:220px;max-height:none;overflow:auto}
 @media(max-width:720px){.photo-original-embed{height:900px}}
+
+/* Keep administrator-uploaded section photos intact and open their own image. */
+.about-photo-strip.photo-open[data-image-open],
+.about-photo-strip.photo-open:has(img[src^="assets/editor/"]) {
+  height:auto; background:#243d2f;
+}
+.about-photo-strip.photo-open[data-image-open] img,
+.about-photo-strip.photo-open img[src^="assets/editor/"] {
+  display:block; width:100%; height:auto; max-height:680px;
+  object-fit:contain; object-position:center;
+  filter:brightness(.85);
+}
+button.photo-open[data-image-open]:not(.about-photo-strip) img,
+button.photo-open:not(.about-photo-strip) img[src^="assets/editor/"] {
+  object-fit:contain; object-position:center; transform:none;
+}
+.photo-dialog.is-image-only .photo-dialog-shell {
+  display:grid; grid-template-columns:minmax(0,1fr);
+}
+.photo-dialog.is-image-only .photo-dialog-info { display:none; }
+.photo-dialog.is-image-only .photo-dialog-stage { height:100%; min-height:0; }
+.photo-dialog.is-image-only .photo-dialog-image { max-height:100%; }
+.photo-dialog.is-image-only .photo-dialog-count { display:none; }
+@media (max-width:700px) {
+  .about-photo-strip.photo-open[data-image-open] .strip-overlay,
+  .about-photo-strip.photo-open:has(img[src^="assets/editor/"]) .strip-overlay {
+    position:static; transform:none; padding:17px 20px 30px;
+  }
+  .about-photo-strip.photo-open[data-image-open] .strip-overlay strong,
+  .about-photo-strip.photo-open:has(img[src^="assets/editor/"]) .strip-overlay strong {
+    font-size:21px; line-height:1.45; margin-top:8px;
+  }
+  .photo-dialog.is-image-only .photo-dialog-shell { height:100dvh; }
+}
