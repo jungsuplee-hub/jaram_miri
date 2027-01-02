@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate four-at-a-time homepage gallery and category-indexed archive from curated photos."""
+"""Generate four-at-a-time homepage gallery and a filterable, newest-first archive from curated photos."""
 from pathlib import Path
 from collections import Counter
 from html import escape
@@ -26,7 +26,7 @@ def card(post, home=False, i=0):
  p=post
  hidden=' hidden' if home and i>=4 else ''
  cls='field-card reveal'+(' archive-card' if not home else '')
- return '''<article class="{cls}" data-gallery-card data-gallery-id="{id}" data-gallery-year="{year}"{hidden}>
+ return '''<article class="{cls}" data-gallery-card data-gallery-id="{id}" data-gallery-year="{year}"{group}{hidden}>
  <button type="button" class="field-photo photo-open" data-gallery-open="{id}" aria-label="{title} 사진 자세히 보기">
  <img src="{image}?v=6" width="900" height="900" loading="lazy" decoding="async" alt="{title} 현장 사진">
  <span class="photo-photo-overlay">사진 보기 <span aria-hidden="true">↗</span></span>
@@ -34,6 +34,7 @@ def card(post, home=False, i=0):
  <div class="field-info"><span class="field-date">{date} · {category}</span><h4>{title}</h4><p>{summary}</p>
  <button class="field-detail-button" type="button" data-gallery-open="{id}">사진과 내용 자세히 보기 <span aria-hidden="true">↗</span></button></div>
  </article>'''.format(cls=cls,id=escape(p['id'],quote=True),year=escape(p['date'][:4]),hidden=hidden,
+    group='' if home else ' data-gallery-category="'+escape(p['category'],quote=True)+'"',
     title=escape(p['title']),image=escape(p['images'][0],quote=True),date=escape(p['date']),category=escape(p['category']),summary=escape(p['summary']))
 
 def payload(posts):
@@ -51,7 +52,7 @@ def page_head(home):
  head=head.replace('href="styles.css"','href="styles.css"')
  head=head.replace('gallery.css?v=20261121-5','gallery.css?v=20261125-caption5')
  head=head.replace('script.js?v=20261121-5','script.js?v=20261125-fold1')
- head=re.sub(r'<script src="script\.js(?:\?[^"]*)?" defer></script>', lambda m: '<link rel="stylesheet" href="activities-full.css?v=20261125-grid6">\n  '+m.group(0)+'\n  <script src="activities-full.js?v=20261121-7" defer></script>', head, count=1)
+ head=re.sub(r'<script src="script\.js(?:\?[^"]*)?" defer></script>', lambda m: '<link rel="stylesheet" href="activities-full.css?v=20261125-grid6">\n  '+m.group(0)+'\n  <script src="activities-full.js?v=20270102-all1" defer></script>', head, count=1)
  # Keep canonical and OpenGraph URLs correct whenever the Instagram gallery
  # renderer rebuilds the archive page from the homepage HTML head.
  head=re.sub(r'<meta\s+name="description"[^>]*>', '<meta name="description" content="자람원예치료연구소의 실제 현장 기록. 장애인 원예치료, 어르신 돌봄, 치매·인지지원, 아동·청소년 원예교육, 강사 연수 등 프로그램별 사진과 활동 내용을 확인하세요.">', head, count=1)
@@ -108,20 +109,21 @@ def main():
  if 'id="photo-dialog-source"' not in home:
   home=home.replace('        <div class="photo-dialog-caption-wrap" id="photo-dialog-caption-wrap">','        <a id="photo-dialog-source" class="photo-dialog-source" href="https://www.instagram.com/jaram_miri/" target="_blank" rel="noopener noreferrer">인스타그램 원문 보기 ↗</a>\n        <div class="photo-dialog-caption-wrap" id="photo-dialog-caption-wrap">')
  INDEX.write_text(home,encoding='utf-8')
- # Category-specific full gallery: each record appears in its own grounded type.
+ # Full gallery: one newest-first list. Type and year buttons only narrow it down.
  types=Counter(p['category'] for p in posts)
  groups=[(k,label,subtitle) for k,label,subtitle in GROUPS if types.get(k)]
  groups += [(k,k,'원예치료 현장 기록') for k in sorted(types) if k not in {g[0] for g in groups}]
- buttons=['<button type="button" class="archive-filter is-active" data-category="all" aria-pressed="true">전체 활동 <span>'+str(len(posts))+'</span></button>']
- buttons += ['<button type="button" class="archive-filter" data-category="'+escape(cat,quote=True)+'" aria-pressed="false">'+escape(label)+' <span>'+str(types[cat])+'</span></button>' for cat,label,_ in groups]
+ everything=('all','전체 활동','모든 유형의 활동을 최신순으로 보여드립니다.')
+ def button(key,label,desc,num,active=False):
+  return ('<button type="button" class="archive-filter'+(' is-active' if active else '')+'" data-category="'+escape(key,quote=True)+'" data-label="'+escape(label,quote=True)
+   +'" data-description="'+escape(desc,quote=True)+'" aria-pressed="'+('true' if active else 'false')+'">'+escape(label)+' <span>'+str(num)+'</span></button>')
+ buttons=[button(*everything,len(posts),active=True)]+[button(*g,types[g[0]]) for g in groups]
  years=sorted({p['date'][:4] for p in posts},reverse=True)
  options=''.join('<option value="'+year+'">'+year+'년</option>' for year in years)
- blocks=[]
- for key,title,desc in groups:
-  items=sorted((p for p in posts if p['category']==key),key=lambda x:x['date'],reverse=True)
-  blocks.append('''<section class="archive-section" data-archive-group="{cat}" aria-label="{name}">
-    <div class="archive-section-heading"><div><span>JARAM FIELD NOTES</span><h2>{name}</h2><p>{desc}</p></div><strong class="archive-section-count">{num}<small> CASES</small></strong></div>
-    <div class="field-gallery archive-grid">{cards}</div></section>'''.format(cat=escape(key,quote=True),name=escape(title),desc=escape(desc),num=len(items),cards='\n'.join(card(p) for p in items)))
+ items=sorted(posts,key=lambda x:x['date'],reverse=True)
+ listing='''<section class="archive-section" aria-labelledby="archive-section-title">
+    <div class="archive-section-heading"><div><span>JARAM FIELD NOTES</span><h2 id="archive-section-title">{name}</h2><p id="archive-section-description">{desc}</p></div><strong class="archive-section-count">{num}<small> CASES</small></strong></div>
+    <div class="field-gallery archive-grid">{cards}</div></section>'''.format(name=escape(everything[1]),desc=escape(everything[2]),num=len(items),cards='\n'.join(card(p) for p in items))
  dialog=page_dialog(home)
  footer=page_footer(home)
  archive='''<!doctype html><html lang="ko">'''+page_head(home)+'''<body class="archive-page" id="top">
@@ -139,8 +141,8 @@ def main():
   <div class="archive-content-heading"><div><span>EXPLORE THE PROGRAMS</span><h2 id="archive-content-title">프로그램 유형별 <em>활동 사례</em></h2></div><p>유형이나 연도를 선택하면 관련 현장만 표시됩니다.</p></div>
   <div class="archive-controls" aria-label="활동 분류"><div class="archive-filters" role="group" aria-label="프로그램 유형 선택">'''+''.join(buttons)+'''</div>
    <div class="archive-options"><label for="archive-year">활동 연도</label><select id="archive-year" aria-label="활동 연도"><option value="all">전체 기간</option>'''+options+'''</select></div></div>
-  <p class="archive-result" id="archive-result" role="status" aria-live="polite">총 '''+str(len(posts))+'''건의 활동 사례</p>
-  <div id="archive-groups">'''+''.join(blocks)+'''</div>
+  <p class="archive-result" id="archive-result" role="status" aria-live="polite">전체 활동 사례 '''+str(len(posts))+'''건 · 최신순</p>
+  <div id="archive-groups">'''+listing+'''</div>
   <div class="archive-empty" id="archive-empty" hidden>선택한 유형과 연도에 해당하는 활동이 없습니다. 다른 조건을 선택해 주세요.</div>
   <div class="archive-bottom"><a href="index.html#activities">← 연구소 소개로 돌아가기</a><a href="https://www.instagram.com/jaram_miri/" target="_blank" rel="noopener noreferrer">인스타그램에서 더 보기 ↗</a><a href="https://www.threads.com/@jaram_miri" target="_blank" rel="noopener noreferrer">스레드에서 더 보기 ↗</a></div>
  </section></main>
