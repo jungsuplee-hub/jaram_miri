@@ -68,6 +68,17 @@ def official_media(code):
                 return media
     raise RuntimeError('Public embed does not expose verified account media')
 
+def captioned_post(code):
+    """Caption and photo of a single-photo post; its embed carries no media JSON."""
+    if not valid_code(code):raise ValueError('Invalid shortcode')
+    soup=BeautifulSoup(public_get('https://www.instagram.com/p/'+code+'/embed/captioned/'),'html.parser')
+    user=soup.select_one('.UsernameText') or soup.select_one('.CaptionUsername')
+    image=soup.select_one('img.EmbeddedMediaImage');caption=soup.select_one('.Caption')
+    if not user or user.get_text(strip=True).lower()!='jaram_miri' or not image:raise RuntimeError('Public embed does not expose verified account media')
+    if caption:
+        for extra in caption.select('.CaptionUsername,.CaptionComments'):extra.decompose()
+    return (caption.get_text('\n',strip=True) if caption else ''),{'display_url':image['src']}
+
 def source_count(post):
     n=post.get('media_total',0)
     return n if isinstance(n,int) and 0<n<=50 else 0
